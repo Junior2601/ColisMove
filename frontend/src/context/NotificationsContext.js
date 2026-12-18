@@ -1,5 +1,8 @@
 import { createContext, useContext } from "react";
-import { CalendarDays, Clock, Megaphone, MessageCircle, Package, PackagePlus, Plane, Ticket, UserCheck } from "lucide-react";
+import {
+  CalendarDays, Clock, Flag, Megaphone, MessageCircle, MessagesSquare, Package, PackagePlus, Plane, ShieldAlert, Ticket,
+  UserCheck,
+} from "lucide-react";
 
 // Le fournisseur (<NotificationsProvider>, toast) est dans NotificationsProvider.jsx
 export const NotificationsContext = createContext(null);
@@ -19,6 +22,9 @@ export const NOTIFICATION_ICONS = {
   CAMPAIGN: Megaphone, // campagne saisonnière
   FLIGHT_ORDER: Ticket, // (admin) nouvelle demande de billet d'avion
   FLIGHT_ORDER_STATUS: Ticket, // paiement reçu, billet émis, annulation
+  COMMUNITY_REPLY: MessagesSquare, // réponse sous une publication de la communauté (auteur + participants)
+  COMMUNITY_REPORT: Flag, // (admin) contenu signalé
+  COMMUNITY_MODERATION: ShieldAlert, // publication masquée ou réaffichée par l'équipe
 };
 
 export function useNotifications() {

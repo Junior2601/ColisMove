@@ -8,6 +8,7 @@ import adminRoutes from "./admin.routes.js";
 import notificationRoutes from "./notification.routes.js";
 import pushRoutes from "./push.routes.js";
 import meRoutes from "./me.routes.js";
+import communityRoutes from "./community.routes.js";
 
 const router = Router();
 
@@ -20,5 +21,6 @@ router.use("/admin", adminRoutes);
 router.use("/notifications", notificationRoutes);
 router.use("/push", pushRoutes);
 router.use("/me", meRoutes);
+router.use("/community", communityRoutes);
 
 export default router;

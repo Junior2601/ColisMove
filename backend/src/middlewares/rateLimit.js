@@ -28,6 +28,11 @@ export const flightSearchLimiter = limiter(15, 300, "Trop de recherches de bille
 // Suivi d'un colis (/suivi/MC-20261124-XXXX) : 60 / 15 min par IP (empêche d'essayer les codes en série)
 export const trackingLimiter = limiter(15, 60, "Trop de recherches de suivi. Réessayez dans quelques minutes.");
 
+// Communauté : 10 publications / heure, 60 réponses ou prises de contact / heure, 20 signalements / heure par IP
+export const communityPostLimiter = limiter(60, 10, "Trop de publications depuis cette connexion. Réessayez dans une heure.");
+export const communityReplyLimiter = limiter(60, 60, "Trop de messages depuis cette connexion. Réessayez plus tard.");
+export const communityReportLimiter = limiter(60, 20, "Trop de signalements depuis cette connexion. Réessayez plus tard.");
+
 // Mot de passe oublié : 5 demandes / heure par IP (évite d'inonder une boîte mail)
 export const forgotPasswordLimiter = limiter(60, 5, "Trop de demandes. Réessayez dans une heure.");
 

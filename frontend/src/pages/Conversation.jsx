@@ -21,7 +21,7 @@ import {
   dayLabel, formatClock, formatDateTime, formatKg, formatMoney, formatPhone, formatTripDate, ownerLabel,
   routeLabel,
 } from "../lib/format";
-import { decodeId } from "../lib/hashid";
+import { decodeId, paths } from "../lib/hashid";
 import {
   CANCELLABLE_FLIGHT_ORDER_STATUSES, CANCELLABLE_RESERVATION_STATUSES, FLIGHT_ORDER_STATUS, NEXT_FLIGHT_ORDER_STEP,
   NEXT_RESERVATION_STEP, RESERVATION_STATUS,
@@ -29,9 +29,12 @@ import {
 import {
   flightNameLabel, orderBaggageLabel, orderLegs, orderTimesLabel, passengersLabel, removedBagsLabel, flightRouteLabel, stopsLabel,
 } from "../lib/flights";
+import { COMMUNITY_POST_STATUS, categoryOf, postDateLabel, postPriceLabel, postRouteLabel } from "../lib/community";
 
-// La conversation porte sur une réservation de kilos ou sur une demande de billet d'avion
-const subjectOf = (detail) => (detail.kind === "FLIGHT" ? detail.flightOrder : detail.reservation);
+// La conversation porte sur une réservation de kilos, une demande de billet d'avion
+// ou une annonce de la communauté (sujet = le membre qui a écrit à l'auteur)
+const subjectOf = (detail) =>
+  detail.kind === "FLIGHT" ? detail.flightOrder : detail.kind === "COMMUNITY" ? detail.member : detail.reservation;
 
 /* ===== Qui a écrit ce message, vu par le lecteur ===== */
 function senderName(message, detail) {
@@ -286,6 +289,58 @@ function FlightOrderHeader({ detail, onAction, onQuote, onSendPaymentInfo, sendi
           </button>
         )}
       </div>
+    </div>
+  );
+}
+
+/* ===== En-tête d'une conversation de la communauté : l'annonce et l'interlocuteur (pas de paiement ici) ===== */
+function CommunityHeader({ detail }) {
+  const { post, member, owner, viewerSide } = detail;
+  const category = categoryOf(post.category);
+  const status = post.status !== "PUBLISHED" && COMMUNITY_POST_STATUS[post.status];
+  const details = [postRouteLabel(post), postDateLabel(post), postPriceLabel(post)].filter(Boolean).join(" · ");
+
+  const counterpart = {
+    CUSTOMER: (
+      <>
+        Avec <b className="text-ink">{ownerLabel(owner)}</b> · auteur de l'annonce
+      </>
+    ),
+    OWNER: (
+      <>
+        Avec <b className="text-ink">{member.clientName}</b> · intéressé par votre annonce
+      </>
+    ),
+    ADMIN: (
+      <>
+        <b className="text-ink">{member.clientName}</b> écrit à <b className="text-ink">{ownerLabel(owner)}</b> (auteur)
+      </>
+    ),
+  }[viewerSide];
+
+  return (
+    <div className="border border-line-light rounded-2xl bg-white px-4 py-3.5 flex flex-col gap-1">
+      <div className="flex justify-between items-start gap-2.5">
+        <div className="min-w-0">
+          <div className="text-xs font-bold text-primary">👥 Communauté · {category.single}</div>
+          {post.status === "DELETED" ? (
+            <div className="font-extrabold text-[15.5px] wrap-break-word">{post.title}</div>
+          ) : (
+            <Link to={paths.communityPost(post.id)} className="font-extrabold text-[15.5px] underline wrap-break-word">
+              {post.title}
+            </Link>
+          )}
+          {details && <div className="text-[13px] text-muted">{details}</div>}
+          <div className="text-[13px] text-muted">{counterpart}</div>
+        </div>
+        {status && <Badge tone={status.tone}>{status.label}</Badge>}
+      </div>
+      {post.category === "TICKET" && viewerSide !== "ADMIN" && (
+        <div className="text-[12.5px] text-[#8D6E00] bg-[#FFF8E1] rounded-lg px-3 py-2 mt-1.5">
+          Billet nominatif : vérifiez avec la compagnie que le changement de nom est possible avant de payer. MoveColis
+          n'intervient pas dans cet échange.
+        </div>
+      )}
     </div>
   );
 }
@@ -585,6 +640,9 @@ export default function Conversation() {
   const viewerSide = detail?.viewerSide;
   const lastMine = [...chat.messages].reverse().find((m) => m.senderType === viewerSide && !m.pending && !m.failed);
   const isFlight = detail?.kind === "FLIGHT";
+  const isCommunity = detail?.kind === "COMMUNITY";
+  // Annonce masquée par l'équipe : la conversation est en lecture seule pour les deux membres
+  const closedByModeration = isCommunity && detail.post.status === "HIDDEN" && viewerSide !== "ADMIN";
   const otherName = detail && (viewerSide === "CUSTOMER" ? ownerLabel(detail.owner) : subjectOf(detail).clientName);
 
   return (
@@ -611,7 +669,9 @@ export default function Conversation() {
           <Loader />
         ) : (
           <>
-            {isFlight ? (
+            {isCommunity ? (
+              <CommunityHeader detail={detail} />
+            ) : isFlight ? (
               <FlightOrderHeader detail={detail} onAction={setPendingStatus} onQuote={() => setQuoting(true)} onSendPaymentInfo={sendPaymentInfo}
                 sendingPaymentInfo={sendingPaymentInfo} onPickImage={pickImage} />
             ) : (
@@ -673,9 +733,17 @@ export default function Conversation() {
                 )}
               </div>
 
-              <Composer onSend={handleSend} onTyping={chat.notifyTyping} onPickImage={pickImage} />
-              <input ref={fileInputRef} type="file" accept="image/*" onChange={handleImageChosen} className="hidden"
-                aria-hidden="true" tabIndex={-1} />
+              {closedByModeration ? (
+                <div className="border-t border-line-light bg-white px-4 py-3 text-[13px] text-muted text-center">
+                  Cette annonce a été masquée par l'équipe MoveColis : la conversation est fermée.
+                </div>
+              ) : (
+                <>
+                  <Composer onSend={handleSend} onTyping={chat.notifyTyping} onPickImage={pickImage} />
+                  <input ref={fileInputRef} type="file" accept="image/*" onChange={handleImageChosen} className="hidden"
+                    aria-hidden="true" tabIndex={-1} />
+                </>
+              )}
             </div>
 
             {!user && (

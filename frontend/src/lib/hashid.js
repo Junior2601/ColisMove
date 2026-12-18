@@ -17,4 +17,6 @@ export const paths = {
   trip: (id) => `/voyage/${encodeId(id)}`,
   conversation: (id) => `/messages/${encodeId(id)}`,
   tripReservations: (base, tripId) => `${base}?voyage=${encodeId(tripId)}`,
+  communityPost: (id) => `/communaute/${encodeId(id)}`,
+  communityPostEdit: (id) => `/communaute/${encodeId(id)}/modifier`,
 };

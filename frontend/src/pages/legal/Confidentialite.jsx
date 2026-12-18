@@ -41,6 +41,7 @@ export default function Confidentialite() {
             ["Réservations", "Nom, téléphone, description du colis, kilos, montant, code de suivi, étapes du colis", "Vous (avec ou sans compte), le voyageur pour les étapes"],
             ["Demandes de billet d'avion", "Vos nom, téléphone et e-mail ; pour chaque passager : nom et prénoms, genre, date de naissance, nationalité, numéro de passeport (utilisés uniquement pour émettre les billets)", "Vous (avec ou sans compte)"],
             ["Messagerie", "Contenu des messages, date d'envoi et de lecture ; photos envoyées (capture du paiement…)", "Les participants à la conversation"],
+            ["Communauté", "Publications (rubrique, titre, texte, villes, date, prix), réponses, signalements envoyés (raison, précisions)", "Vous, si vous publiez, répondez ou signalez"],
             ["Notifications", "Notifications reçues ; si vous les activez : adresse technique de l'appareil, clés de chiffrement, type de navigateur, fuseau horaire", "Votre appareil"],
             ["Préférences de trajets (clients connectés)", "Trajets favoris, trajets recherchés, voyages consultés et déjà réservés ; choix d'alertes", "Vous, et votre utilisation du site"],
             ["Données techniques", "Adresse IP et journaux de connexion (sécurité), données stockées sur votre appareil", "Votre navigateur (voir la Politique de cookies)"],
@@ -59,6 +60,7 @@ export default function Confidentialite() {
             ["Créer et gérer votre compte", "Exécution du contrat (CGU)"],
             ["Publier des voyages, réserver des kilos, mettre en relation clients et voyageurs", "Exécution du contrat"],
             ["Messagerie entre client et voyageur, suivi du colis", "Exécution du contrat"],
+            ["Communauté : afficher vos publications et réponses, permettre aux membres de vous écrire, traiter les signalements", "Exécution du contrat ; modération : intérêt légitime (sécurité des échanges)"],
             ["Vous envoyer des notifications (site et appareil)", "Exécution du contrat ; notifications sur l'appareil : votre autorisation dans le navigateur"],
             ["Alertes de trajets (un voyageur part sur un trajet qui vous intéresse), rappels de départ et sélection de la semaine, à partir de vos trajets favoris, recherchés ou consultés", "Intérêt légitime ; vous pouvez les désactiver à tout moment dans votre profil (« Mes alertes »)"],
             ["Campagnes des périodes fortes (fêtes, Ramadan, Tabaski, rentrée)", "Intérêt légitime ; désactivables à tout moment dans votre profil"],
@@ -86,7 +88,13 @@ export default function Confidentialite() {
               Le téléphone du voyageur ne lui est pas communiqué par la plateforme.
             </li>
             <li>
-              <B>Le public</B> voit les voyages publiés, avec le prénom et l'initiale du nom du voyageur.
+              <B>Le public</B> voit les voyages publiés, avec le prénom et l'initiale du nom du voyageur, ainsi que les
+              publications et réponses de la Communauté, avec le prénom et l'initiale du nom de leur auteur. Les messages
+              privés envoyés à l'auteur d'une annonce ne sont visibles que de vous deux et de l'équipe MoveColis.
+            </li>
+            <li>
+              <B>Les signalements</B> ne sont vus que de l'équipe MoveColis : l'auteur du contenu signalé ne sait pas qui l'a
+              signalé.
             </li>
             <li>
               <B>L'équipe MoveColis</B> (administrateurs) peut accéder aux comptes, réservations et conversations pour la
@@ -136,6 +144,8 @@ export default function Confidentialite() {
             ["Compte", L.retention.account],
             ["Réservations et étapes du colis", L.retention.reservations],
             ["Conversations", L.retention.messages],
+            ["Publications et réponses de la Communauté", "Affichées jusqu'à ce que vous les supprimiez ; une fois supprimées ou masquées, elles ne sont plus visibles mais restent conservées pour la modération et les litiges, jusqu'à la suppression de votre compte"],
+            ["Signalements", "Jusqu'à la suppression du compte de leur auteur ou du contenu signalé"],
             ["Notifications", L.retention.notifications],
             ["Préférences de trajets", L.retention.interests],
             ["Abonnement aux notifications de l'appareil", "Jusqu'à la désactivation, la déconnexion ou l'expiration de l'abonnement"],

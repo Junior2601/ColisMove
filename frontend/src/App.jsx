@@ -13,6 +13,10 @@ import Tracking from "./pages/visiteur/Tracking";
 import { Login, Register } from "./pages/visiteur/Auth";
 import ForgotPassword from "./pages/visiteur/ForgotPassword";
 import ResetPassword from "./pages/visiteur/ResetPassword";
+// Communauté
+import Community from "./pages/communaute/Community";
+import CommunityPost from "./pages/communaute/CommunityPost";
+import CommunityEditor from "./pages/communaute/CommunityEditor";
 // Partagé
 import Profil from "./pages/Profil";
 import Messages from "./pages/Messages";
@@ -39,6 +43,7 @@ import Approbations from "./pages/admin/Approbations";
 import Parametres from "./pages/admin/Parametres";
 import Campagnes from "./pages/admin/Campagnes";
 import AdminBillets from "./pages/admin/AdminBillets";
+import AdminCommunaute from "./pages/admin/AdminCommunaute";
 
 export default function App() {
   // PWA : installation sur l'écran d'accueil + notifications push
@@ -65,6 +70,10 @@ export default function App() {
               <Route path="/mot-de-passe-oublie" element={<ForgotPassword />} />
               <Route path="/mot-de-passe/reinitialiser" element={<ResetPassword />} />
 
+              {/* ===== Communauté : lecture publique (publier et répondre demandent un compte) ===== */}
+              <Route path="/communaute" element={<Community />} />
+              <Route path="/communaute/:id" element={<CommunityPost />} />
+
               {/* ===== Pages légales et guide d'installation (publiques) ===== */}
               <Route path="/mentions-legales" element={<MentionsLegales />} />
               <Route path="/confidentialite" element={<Confidentialite />} />
@@ -80,6 +89,8 @@ export default function App() {
               <Route element={<RequireRole />}>
                 <Route path="/profil" element={<Profil />} />
                 <Route path="/notifications" element={<Notifications />} />
+                <Route path="/communaute/publier" element={<CommunityEditor />} />
+                <Route path="/communaute/:id/modifier" element={<CommunityEditor />} />
               </Route>
 
               {/* ===== Client ===== */}
@@ -108,6 +119,7 @@ export default function App() {
                 <Route path="/admin/parametres" element={<Parametres />} />
               <Route path="/admin/campagnes" element={<Campagnes />} />
                 <Route path="/admin/billets" element={<AdminBillets />} />
+                <Route path="/admin/communaute" element={<AdminCommunaute />} />
               </Route>
 
               {/* URL inconnue → accueil */}

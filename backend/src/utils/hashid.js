@@ -8,4 +8,5 @@ export const encodeId = (id) => sqids.encode([Number(id)]);
 export const paths = {
   trip: (id) => `/voyage/${encodeId(id)}`,
   conversation: (id) => `/messages/${encodeId(id)}`,
+  communityPost: (id) => `/communaute/${encodeId(id)}`,
 };

@@ -1,6 +1,6 @@
 import { Link, NavLink, useNavigate } from "react-router-dom";
 import {
-  Plane, Search, Package, House, User, LayoutDashboard, PlusCircle, UserCheck, LogIn, LogOut, MessageCircle, Bell,
+  Plane, Search, Package, House, User, LayoutDashboard, PlusCircle, UserCheck, LogIn, LogOut, MessageCircle, Bell, Users,
 } from "lucide-react";
 import { homePathFor, landingPathFor, useAuth } from "../context/AuthContext";
 import { useNotifications } from "../context/NotificationsContext";
@@ -25,13 +25,15 @@ const navItemClass = ({ isActive }) =>
     isActive ? "text-primary" : "text-muted"
   }`;
 
-const topLinkClass = "hidden lg:inline-block font-semibold text-sm px-3.5 py-2.5 rounded-3xl hover:bg-surface";
+// Liens resserrés entre 1024 et 1280 px : les 5 liens + les icônes tiennent sur une ligne
+const topLinkClass =
+  "hidden lg:inline-block whitespace-nowrap font-semibold text-sm px-2.5 xl:px-3.5 py-2.5 rounded-3xl hover:bg-surface";
 
 /**
- * variant="public"   → Explorer · Suivi · Connexion (ou Mon espace si connecté)
- * variant="client"   → Explorer · Suivi · Historique · Profil
- * variant="traveler" → Tableau · Voyages · Publier · Réservations · Profil
- * variant="admin"    → Tableau · Voyages · Réservations · Approbations · Profil
+ * variant="public"   → Explorer · Communauté · Suivi · Connexion (ou Mon espace si connecté)
+ * variant="client"   → Explorer · Communauté · Suivi · Historique · Profil
+ * variant="traveler" → Tableau · Voyages · Publier · Réservations · Profil (Communauté : icône en haut)
+ * variant="admin"    → Tableau · Voyages · Réservations · Approbations · Profil (Communauté : icône en haut)
  */
 export default function Layout({ children, variant = "public" }) {
   const { user, logout } = useAuth();
@@ -53,7 +55,7 @@ export default function Layout({ children, variant = "public" }) {
       <header className="sticky top-0 z-50 bg-white border-b border-line-light">
         <div className="max-w-6xl mx-auto px-5 h-15 lg:h-19 flex items-center justify-between">
           <Logo to={landingPathFor(user)} />
-          <nav className="flex items-center gap-2.5">
+          <nav className="flex items-center gap-2.5 lg:gap-1 xl:gap-2.5">
             {/* Liens visibles uniquement sur desktop */}
             <NavLink to="/" end className={topLinkClass}>
               Voyages
@@ -61,6 +63,9 @@ export default function Layout({ children, variant = "public" }) {
             <Link to="/vols-en-direct" className={topLinkClass}>
               Billets d&apos;avion
             </Link>
+            <NavLink to="/communaute" className={topLinkClass}>
+              Communauté
+            </NavLink>
             <NavLink to="/suivi" className={topLinkClass}>
               Suivre un colis
             </NavLink>
@@ -71,6 +76,19 @@ export default function Layout({ children, variant = "public" }) {
             ) : (
               <NavLink to="/connexion" className={topLinkClass}>
                 Connexion
+              </NavLink>
+            )}
+
+            {/* Communauté sur mobile pour le voyageur et l'admin (leur nav basse est complète) */}
+            {(variant === "traveler" || variant === "admin") && (
+              <NavLink
+                to="/communaute"
+                aria-label="Communauté"
+                className={({ isActive }) =>
+                  `lg:hidden p-2 rounded-full hover:bg-surface transition ${isActive ? "text-primary" : "text-ink"}`
+                }
+              >
+                <Users size={20} />
               </NavLink>
             )}
 
@@ -172,6 +190,9 @@ export default function Layout({ children, variant = "public" }) {
             <NavLink to="/" end className={navItemClass}>
               <Search size={23} strokeWidth={1.8} /> Explorer
             </NavLink>
+            <NavLink to="/communaute" className={navItemClass}>
+              <Users size={23} strokeWidth={1.8} /> Communauté
+            </NavLink>
             <NavLink to="/suivi" className={navItemClass}>
               <Package size={23} strokeWidth={1.8} /> Suivi
             </NavLink>
@@ -191,6 +212,9 @@ export default function Layout({ children, variant = "public" }) {
           <>
             <NavLink to="/" end className={navItemClass}>
               <Search size={23} strokeWidth={1.8} /> Explorer
+            </NavLink>
+            <NavLink to="/communaute" className={navItemClass}>
+              <Users size={23} strokeWidth={1.8} /> Communauté
             </NavLink>
             <NavLink to="/suivi" className={navItemClass}>
               <Package size={23} strokeWidth={1.8} /> Suivi

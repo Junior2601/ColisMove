@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { Plus, Plane, Package, UserCheck, Settings, ChevronRight, Megaphone, Ticket } from "lucide-react";
+import { Plus, Plane, Package, UserCheck, Settings, ChevronRight, Megaphone, Ticket, Users } from "lucide-react";
 import Layout from "../../components/Layout";
 import { Badge, StatCard, BarRow, ErrorState, Loader, btnPrimary, btnSm } from "../../components/ui";
 import { adminApi } from "../../api/admin";
@@ -59,6 +59,13 @@ function buildShortcuts({ trips, pending }) {
       pending: pending.travelers > 0,
     },
     { to: "/admin/billets", icon: Ticket, label: "Billets d'avion", meta: null },
+    {
+      to: "/admin/communaute",
+      icon: Users,
+      label: "Communauté · modération",
+      meta: pending.communityReports > 0 ? `${pending.communityReports} signalé${pending.communityReports > 1 ? "s" : ""}` : "À jour",
+      pending: pending.communityReports > 0,
+    },
     { to: "/admin/campagnes", icon: Megaphone, label: "Campagnes et notifications", meta: null },
     { to: "/admin/parametres", icon: Settings, label: "Paramètres de messagerie", meta: null },
   ];

@@ -13,7 +13,10 @@ import { timeAgo } from "../lib/format";
 // "3 nouveaux messages", "2 nouveautés" : quand plusieurs événements sont regroupés
 function groupedLabel(n) {
   if (n.eventCount <= 1) return null;
-  return n.type === "NEW_MESSAGE" ? `${n.eventCount} nouveaux messages` : `${n.eventCount} nouveautés`;
+  if (n.type === "NEW_MESSAGE") return `${n.eventCount} nouveaux messages`;
+  if (n.type === "COMMUNITY_REPLY") return `${n.eventCount} nouvelles réponses`;
+  if (n.type === "COMMUNITY_REPORT") return `${n.eventCount} signalements`;
+  return `${n.eventCount} nouveautés`;
 }
 
 function NotificationRow({ notification, onOpen }) {

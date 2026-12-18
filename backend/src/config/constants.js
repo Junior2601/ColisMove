@@ -69,6 +69,25 @@ export const FLIGHT_BAG_REMOVAL_DAYS = 14; // retrait de valises (réduction) ju
 export const FLIGHT_SEARCH_PAGE = "/vols-en-direct";
 export const FLIGHT_SHARE_PATHS = ["/vols-en-direct", "/"];
 
+/* ---------- Communauté (annonces et discussions entre membres) ---------- */
+
+export const COMMUNITY_CATEGORIES = ["TICKET", "TRAVELER_WANTED", "DEAL", "DISCUSSION"];
+export const COMMUNITY_CATEGORY_LABELS = {
+  TICKET: "Billet à céder",
+  TRAVELER_WANTED: "Cherche un voyageur",
+  DEAL: "Bon plan",
+  DISCUSSION: "Discussion",
+};
+// Annonces dont le trajet est obligatoire (billet : date et prix aussi)
+export const COMMUNITY_ROUTE_CATEGORIES = ["TICKET", "TRAVELER_WANTED"];
+export const COMMUNITY_REPORT_REASONS = ["SCAM", "SPAM", "OFFENSIVE", "OTHER"];
+export const COMMUNITY_REPORT_REASON_LABELS = {
+  SCAM: "Arnaque ou fausse annonce",
+  SPAM: "Spam ou publicité",
+  OFFENSIVE: "Propos choquants",
+  OTHER: "Autre raison",
+};
+
 // Variables utilisables dans le modèle de premier message
 export const TEMPLATE_VARIABLES = ["kilos", "trajet", "date", "nom", "code"];
 

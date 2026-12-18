@@ -9,6 +9,10 @@ const clip = (text, max) => (text.length > max ? `${text.slice(0, max - 1)}…` 
 // Toutes les notifications liées à une réservation partagent le groupe de sa conversation :
 // ouvrir la conversation les marque comme lues
 export const conversationGroup = (conversationId) => `conversation:${conversationId}`;
+// Réponses à une publication de la communauté : ouvrir la publication les marque comme lues
+export const communityPostGroup = (postId) => `community-post:${postId}`;
+// Signalements en attente (admins) : une seule notification, mise à jour à chaque signalement
+export const COMMUNITY_REPORTS_GROUP = "community-reports";
 
 /**
  * Notifie des utilisateurs (comptes uniquement) :
@@ -92,7 +96,12 @@ export async function markAllRead(userId) {
 }
 
 export async function markConversationRead(userId, conversationId) {
+  await markGroupRead(userId, conversationGroup(conversationId));
+}
+
+// Toutes les notifications non lues d'un groupe (ex. « community-post:12 ») passent en lues
+export async function markGroupRead(userId, groupKey) {
   if (!userId) return;
-  const updated = await notificationModel.markGroupRead(userId, conversationGroup(conversationId));
+  const updated = await notificationModel.markGroupRead(userId, groupKey);
   if (updated) realtime.emitToUser(userId, "notifications:changed", {});
 }

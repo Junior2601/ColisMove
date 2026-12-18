@@ -2,7 +2,9 @@ import { Router } from "express";
 import * as admin from "../controllers/admin.controller.js";
 import * as marketing from "../controllers/marketing.controller.js";
 import * as flight from "../controllers/flight.controller.js";
+import * as community from "../controllers/community.controller.js";
 import express from "express";
+import { moderationBody, reportsQuery } from "../validators/community.validator.js";
 import {
   adminOffersQuery,
   createFlightOptionBody,
@@ -101,6 +103,11 @@ router.post(
   validate({ params: idParam, body: sendFlightTicketBody }),
   flight.sendTicket
 );
+// AdminCommunaute.jsx : contenus signalés, masquer / réafficher / écarter un signalement
+router.get("/community/reports", validate({ query: reportsQuery }), community.listReports);
+router.post("/community/posts/:id/moderation", validate({ params: idParam, body: moderationBody }), community.moderatePost);
+router.post("/community/replies/:id/moderation", validate({ params: idParam, body: moderationBody }), community.moderateReply);
+
 // Kilos libérés par les valises que les clients ont retirées de leur billet
 router.get("/flights/kilos", validate({ query: freedKilosQuery }), flight.listFreedKilos);
 router.get("/flights/kilos/:id", validate({ params: idParam, query: freedKilosLegQuery }), flight.getFreedKilos);

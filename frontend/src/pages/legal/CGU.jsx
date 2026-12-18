@@ -13,7 +13,8 @@ export default function CGU() {
           <P>
             MoveColis est une plateforme qui met en relation des <B>voyageurs</B> disposant de kilos de bagages disponibles sur
             leurs vols et des personnes souhaitant <B>faire transporter un colis</B>. Les présentes Conditions Générales
-            d'Utilisation (CGU) fixent les règles d'utilisation du site, de l'application et de la messagerie.
+            d'Utilisation (CGU) fixent les règles d'utilisation du site, de l'application, de la messagerie et de l'espace
+            Communauté.
           </P>
           <P>
             Sauf pour les voyages qu'elle publie elle-même (article 6), <B>MoveColis n'est pas transporteur</B> : le transport
@@ -35,6 +36,10 @@ export default function CGU() {
           <li><B>Voyage</B> : trajet aérien publié avec ses dates, son prix par kilo et ses kilos disponibles.</li>
           <li><B>Réservation</B> : demande de kilos faite par un Client sur un Voyage, identifiée par un code de suivi.</li>
           <li><B>Conversation</B> : messagerie propre à chaque Réservation, entre le Client et le propriétaire du Voyage.</li>
+          <li>
+            <B>Communauté</B> : espace public où les Utilisateurs inscrits publient des annonces (billets à céder, recherche
+            d'un voyageur, bons plans) et discutent.
+          </li>
         </Ul>
       ),
     },
@@ -189,11 +194,49 @@ export default function CGU() {
       title: "Messagerie",
       content: (
         <P>
-          La messagerie sert uniquement à organiser les réservations. Les messages doivent rester courtois et licites :
+          La messagerie sert uniquement à organiser les réservations, les demandes de billet et les échanges nés d'une annonce
+          de la Communauté. Les messages doivent rester courtois et licites :
           harcèlement, contenus illicites, frauduleux ou injurieux, et tentatives d'arnaque sont interdits. Pour la modération,
           l'assistance et le règlement des litiges, <B>l'équipe MoveColis peut consulter les Conversations</B>. Des messages
           automatiques y indiquent les étapes de la réservation.
         </P>
+      ),
+    },
+    {
+      id: "communaute",
+      title: "Communauté",
+      content: (
+        <>
+          <P>
+            Tout le monde peut lire la Communauté. Publier, répondre, écrire à l'auteur d'une annonce et signaler un contenu
+            demandent un compte. <B>Les publications et les réponses sont publiques</B> : elles sont visibles de tous, y
+            compris des Visiteurs, avec le prénom et l'initiale du nom de leur auteur. Ne publiez ni téléphone, ni adresse, ni
+            e-mail : les membres vous écrivent dans la messagerie MoveColis.
+          </P>
+          <P>
+            <B>MoveColis ne vérifie pas les annonces avant leur publication et n'est pas partie aux échanges entre
+            membres.</B> La cession d'un billet, l'envoi d'un colis ou tout autre accord conclu grâce à la Communauté se fait
+            directement entre Utilisateurs, sous leur seule responsabilité ; MoveColis ne perçoit aucun paiement à ce titre.
+          </P>
+          <P>
+            <B>Billets d'avion</B> : un billet est nominatif. Le changement de passager dépend des conditions de la compagnie
+            aérienne (souvent payant, parfois impossible). Celui qui cède un billet doit en être le titulaire et décrire
+            honnêtement ses conditions ; celui qui le reprend vérifie auprès de la compagnie avant de payer.
+          </P>
+          <P>Sont notamment interdits dans la Communauté :</P>
+          <Ul>
+            <li>les annonces fausses ou trompeuses, et la cession d'un billet que l'on ne détient pas ;</li>
+            <li>l'envoi de produits interdits au transport ou en douane (article 10) ;</li>
+            <li>la publicité non sollicitée et la collecte de coordonnées pour démarcher les membres ;</li>
+            <li>les propos injurieux, discriminatoires, haineux ou illicites.</li>
+          </Ul>
+          <P>
+            Les annonces sont publiées immédiatement. Chaque membre peut signaler un contenu. L'équipe MoveColis peut masquer
+            ou supprimer, sans préavis, une publication ou une réponse contraire aux CGU ; l'auteur d'une publication masquée
+            en est informé et la conversation liée à cette annonce est fermée. L'auteur peut à tout moment terminer ou
+            supprimer sa publication.
+          </P>
+        </>
       ),
     },
     {
@@ -209,6 +252,7 @@ export default function CGU() {
             <li>de la perte, du vol, de la détérioration, du retard ou de la saisie en douane d'un colis transporté par un Voyageur ;</li>
             <li>de l'exactitude des informations publiées par les Utilisateurs ;</li>
             <li>des accords et des paiements conclus entre Clients et Voyageurs ;</li>
+            <li>des annonces de la Communauté et des échanges, cessions ou envois conclus entre membres à leur suite ;</li>
             <li>d'une indisponibilité temporaire de la Plateforme (maintenance, panne, cas de force majeure).</li>
           </Ul>
           <P>Pour les voyages qu'elle publie elle-même, MoveColis répond de ses obligations de Voyageur selon la loi applicable.</P>

@@ -11,14 +11,21 @@ import { listGuestAccess } from "../lib/guestAccess";
 import { formatTripShortDate, ownerLabel, routeLabel, timeAgo } from "../lib/format";
 import { paths } from "../lib/hashid";
 import { FLIGHT_ORDER_STATUS, RESERVATION_STATUS } from "../lib/status";
+import { COMMUNITY_POST_STATUS, categoryOf } from "../lib/community";
 
 const ADMIN_SCOPES = [
   { key: "all", label: "Toutes les conversations" },
   { key: "mine", label: "Mes voyages" },
 ];
 
-// Réservation de kilos ou demande de billet d'avion
-const subjectOf = (c) => (c.kind === "FLIGHT" ? c.flightOrder : c.reservation);
+// Réservation de kilos, demande de billet d'avion ou annonce de la communauté (le membre qui a écrit)
+const subjectOf = (c) => (c.kind === "FLIGHT" ? c.flightOrder : c.kind === "COMMUNITY" ? c.member : c.reservation);
+
+function statusOf(c) {
+  if (c.kind === "FLIGHT") return FLIGHT_ORDER_STATUS[c.flightOrder.status];
+  if (c.kind === "COMMUNITY") return c.post.status === "PUBLISHED" ? null : COMMUNITY_POST_STATUS[c.post.status];
+  return RESERVATION_STATUS[c.reservation.status];
+}
 
 // Avec qui je parle, selon mon côté de la conversation
 function counterpartLabel(c) {
@@ -38,6 +45,7 @@ function contextLabel(c) {
       : formatTripShortDate(f.departureAt);
     return `✈️ Billet ${f.originCity} ${f.returnAt ? "⇄" : "→"} ${f.destinationCity} · ${dates} · ${f.reference}`;
   }
+  if (c.kind === "COMMUNITY") return `👥 ${categoryOf(c.post.category).single} · ${c.post.title}`;
   return `${routeLabel(c.trip)} · ${formatTripShortDate(c.trip.departureAt)} · ${c.reservation.trackingCode}`;
 }
 
@@ -49,7 +57,7 @@ function lastMessagePreview(c) {
 }
 
 function ConversationRow({ c }) {
-  const status = c.kind === "FLIGHT" ? FLIGHT_ORDER_STATUS[c.flightOrder.status] : RESERVATION_STATUS[c.reservation.status];
+  const status = statusOf(c);
   const unread = c.unreadCount > 0;
 
   return (
@@ -71,7 +79,7 @@ function ConversationRow({ c }) {
             {lastMessagePreview(c)}
           </span>
           <span className="flex items-center gap-1.5 shrink-0">
-            <Badge tone={status.tone}>{status.label}</Badge>
+            {status && <Badge tone={status.tone}>{status.label}</Badge>}
             {unread && (
               <span className="min-w-5 h-5 px-1.5 rounded-full bg-primary text-white text-[11px] font-bold flex items-center justify-center">
                 {c.unreadCount}
@@ -201,7 +209,8 @@ export default function Messages() {
       <div className="max-w-2xl mx-auto pb-8">
         <h1 className="text-2xl font-extrabold tracking-tight mt-5 mb-1">Messages</h1>
         <p className="text-muted text-sm mb-4">
-          Une conversation par réservation ou demande de billet : c'est ici que tout se confirme et s'organise.
+          Une conversation par réservation, demande de billet ou annonce de la communauté : c'est ici que tout se
+          confirme et s'organise.
         </p>
         {loading ? <Loader /> : user ? <AccountInbox user={user} /> : <GuestInbox />}
       </div>

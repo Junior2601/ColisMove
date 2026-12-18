@@ -1,4 +1,5 @@
 import * as statsModel from "../models/stats.model.js";
+import * as communityModel from "../models/community.model.js";
 import * as userModel from "../models/user.model.js";
 
 // Évolution en % par rapport à la période précédente (null si rien à comparer)
@@ -7,12 +8,13 @@ const trendPercent = (current, previous) =>
 
 /** Tableau de bord admin : cartes de stats + compteurs "à traiter" + trajets populaires */
 export async function getOverview() {
-  const [trips, reservations, volume, pending, topRoutes] = await Promise.all([
+  const [trips, reservations, volume, pending, topRoutes, communityReports] = await Promise.all([
     statsModel.getTripStats(),
     statsModel.getReservationStats(),
     statsModel.getVolumeByCurrency(),
     statsModel.getPendingCounts(),
     statsModel.getTopRoutes(5),
+    communityModel.countOpenReports(), // contenus de la communauté signalés, à modérer
   ]);
 
   return {
@@ -35,7 +37,7 @@ export async function getOverview() {
       trendPercent: trendPercent(reservations.currentKilos, reservations.previousKilos),
     },
     volume: volume.map((v) => ({ ...v, trendPercent: trendPercent(v.last30Days, v.previous30Days) })),
-    pending,
+    pending: { ...pending, communityReports },
     topRoutes,
   };
 }

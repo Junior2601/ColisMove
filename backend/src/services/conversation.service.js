@@ -16,6 +16,8 @@ import { hashToken, safeEqualHex } from "../utils/token.js";
 import { badRequest, conflict, forbidden, notFound, unauthorized } from "../utils/AppError.js";
 
 const MAX_MESSAGE_LENGTH = 2000;
+// Conversation avec l'auteur d'une annonce : un simple échange, sans paiement ni étapes
+const COMMUNITY_NO_ACTION = "Cette conversation porte sur une annonce de la communauté : il n'y a ni paiement ni étape à suivre ici.";
 export const MAX_IMAGE_BYTES = 2 * 1024 * 1024; // photo déjà réduite par le navigateur (même limite que nginx)
 const MAX_IMAGES_PER_CONVERSATION = 30;
 
@@ -91,6 +93,10 @@ export async function sendMessage(conversationId, actor, body, { clientId = null
   if (text.length > MAX_MESSAGE_LENGTH) throw badRequest(`Message trop long (${MAX_MESSAGE_LENGTH} caractères max).`);
 
   const { side, info } = await resolveAccess(conversationId, actor);
+  // Annonce de la communauté masquée par l'équipe (arnaque, spam…) : ses conversations sont fermées
+  if (info.communityPostStatus === "HIDDEN" && side !== "ADMIN") {
+    throw conflict("Cette annonce a été masquée par l'équipe MoveColis : la conversation est fermée.");
+  }
   const fields = { conversationId, senderType: side, senderId: actor.user?.id ?? null, body: text };
   const message = image
     ? await withTransaction(async (db) => {
@@ -185,7 +191,8 @@ async function paymentNumbersFor(detail, side) {
  * Billet : tant que la demande est « À traiter » · Kilos : tant que le paiement n'est pas reçu.
  */
 export async function sendPaymentInfo(conversationId, actor) {
-  const { side } = await resolveAccess(conversationId, actor);
+  const { side, info } = await resolveAccess(conversationId, actor);
+  if (info.communityPostId) throw badRequest(COMMUNITY_NO_ACTION);
   if (side === "CUSTOMER") throw forbidden("Seul le propriétaire du voyage envoie les numéros de paiement.");
   const detail = await conversationModel.findDetail(conversationId);
   const isFlight = detail.kind === "FLIGHT";
@@ -226,6 +233,7 @@ export async function sendFlightPaymentInfo(flightOrderId, user) {
 /** Kilos : « Paiement reçu » (propriétaire du voyage ou équipe), indépendant des étapes du colis */
 export async function markPaymentReceived(conversationId, actor, note = null) {
   const { side, info } = await resolveAccess(conversationId, actor);
+  if (info.communityPostId) throw badRequest(COMMUNITY_NO_ACTION);
   if (side === "CUSTOMER") throw forbidden("Seul le propriétaire du voyage confirme la réception du paiement.");
   if (!info.reservationId) throw badRequest("Billet d'avion : utilisez « Paiement reçu » de la demande.");
   return reservationService.markPaid(info.reservationId, { actorId: actor.user?.id ?? null, note });
@@ -244,7 +252,8 @@ async function notifyNewMessage(conversationId, info, side, actor, message) {
 
   try {
     const detail = await conversationModel.findDetail(conversationId);
-    const subject = detail.reservation ?? detail.flightOrder; // réservation de kilos ou demande de billet
+    // Réservation de kilos, demande de billet, ou membre qui a contacté l'auteur d'une annonce
+    const subject = detail.reservation ?? detail.flightOrder ?? detail.member;
     const senderName = {
       CUSTOMER: `${subject.clientName}${subject.isGuest ? " (visiteur)" : ""}`,
       OWNER: ownerDisplayName(detail.owner),
@@ -282,6 +291,7 @@ export async function markRead(conversationId, actor) {
  */
 export async function changeReservationStatus(conversationId, actor, nextStatus, note) {
   const { side, info } = await resolveAccess(conversationId, actor);
+  if (info.communityPostId) throw badRequest(COMMUNITY_NO_ACTION);
   if (info.flightOrderId) return changeFlightOrderStatus(info, side, actor, nextStatus, note);
   if (!RESERVATION_STATUSES.includes(nextStatus)) throw badRequest("Statut inconnu pour une réservation.");
 
